@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Router Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-envelope-check"></i> Email Router Dashboard
+            </span>
+            <span class="navbar-text text-white">
+                <i class="bi bi-clock"></i> Auto-refresh: <span id="countdown">60</span>s
+            </span>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-2">
+                <div class="card text-center stats-card">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Total Emails</h6>
+                        <h2 class="card-text" id="total-count">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-center stats-card bg-success text-white">
+                    <div class="card-body">
+                        <h6 class="card-title">Sent</h6>
+                        <h2 class="card-text" id="sent-count">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-center stats-card bg-danger text-white">
+                    <div class="card-body">
+                        <h6 class="card-title">Failed</h6>
+                        <h2 class="card-text" id="failed-count">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-center stats-card bg-warning text-dark">
+                    <div class="card-body">
+                        <h6 class="card-title">Pending</h6>
+                        <h2 class="card-text" id="pending-count">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-center stats-card bg-info text-white">
+                    <div class="card-body">
+                        <h6 class="card-title">Technical</h6>
+                        <h2 class="card-text" id="technical-count">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-center stats-card bg-secondary text-white">
+                    <div class="card-body">
+                        <h6 class="card-title">Financial</h6>
+                        <h2 class="card-text" id="financial-count">0</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary active" onclick="filterEmails('ALL')">
+                        All Emails
+                    </button>
+                    <button type="button" class="btn btn-outline-success" onclick="filterEmails('SENT')">
+                        <i class="bi bi-check-circle"></i> Sent
+                    </button>
+                    <button type="button" class="btn btn-outline-danger" onclick="filterEmails('FAILED')">
+                        <i class="bi bi-x-circle"></i> Failed
+                    </button>
+                    <button type="button" class="btn btn-outline-warning" onclick="filterEmails('PENDING')">
+                        <i class="bi bi-hourglass-split"></i> Pending
+                    </button>
+                    <button type="button" class="btn btn-outline-info" onclick="filterEmails('TECHNICAL')">
+                        <i class="bi bi-tools"></i> Technical
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="filterEmails('FINANCIAL')">
+                        <i class="bi bi-currency-dollar"></i> Financial
+                    </button>
+                </div>
+                <button type="button" class="btn btn-primary float-end" onclick="loadEmails()">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Emails Table -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Sender</th>
+                                        <th>Subject</th>
+                                        <th>Department</th>
+                                        <th>Forwarded To</th>
+                                        <th>Status</th>
+                                        <th>Received</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="emails-table-body">
+                                    <tr>
+                                        <td colspan="8" class="text-center">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Detail Modal -->
+    <div class="modal fade" id="emailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Email Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modal-body">
+                    <!-- Content loaded dynamically -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
